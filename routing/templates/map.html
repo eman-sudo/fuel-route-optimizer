@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8"><title>Fuel route</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>html,body,#map{height:100%;margin:0}</style>
+<div id="map"></div>
+{{ plan|json_script:"plan" }}
+<script>
+const plan = JSON.parse(document.getElementById("plan").textContent);
+const map = L.map("map");
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  {attribution: "&copy; OpenStreetMap contributors"}).addTo(map);
+map.fitBounds(L.geoJSON(plan.route.geometry).addTo(map).getBounds());
+for (const s of plan.fuel_stops) {
+  const el = document.createElement("div");
+  el.textContent = `${s.station_name}: $${s.price_per_gallon}/gal, ${s.gallons_purchased} gal, $${s.cost}`;
+  L.marker([s.coordinates.latitude, s.coordinates.longitude]).addTo(map).bindPopup(el);
+}
+</script>
